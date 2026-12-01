@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import prompts from "prompts";
 import { expect, it, vi } from "vitest";
-import { writeComponentFiles } from "./files.ts";
+import { detectPackageManager, writeComponentFiles } from "./files.ts";
 
 vi.mock("prompts", () => ({ default: vi.fn() }));
 
@@ -117,5 +117,43 @@ it("stops at a cancelled confirm and reports what it already wrote", async () =>
     expect(await readFile(test, "utf8")).toBe("local test");
   } finally {
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+it("detects the package manager from a lockfile in a parent directory", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "beaket-pm-"));
+  try {
+    const nested = path.join(root, "apps", "web");
+    await mkdir(nested, { recursive: true });
+    await writeFile(path.join(root, "pnpm-lock.yaml"), "");
+    expect(await detectPackageManager(nested)).toBe("pnpm");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+it("recognises the pre-1.2 bun.lockb lockfile", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "beaket-pm-"));
+  try {
+    await writeFile(path.join(root, "bun.lockb"), "");
+    expect(await detectPackageManager(root)).toBe("bun");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+it("reads the packageManager field of an ancestor package.json when no lockfile exists", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "beaket-pm-"));
+  try {
+    const nested = path.join(root, "packages", "ui");
+    await mkdir(nested, { recursive: true });
+    await writeFile(
+      path.join(root, "package.json"),
+      JSON.stringify({ packageManager: "yarn@4.1.0" }),
+    );
+    await writeFile(path.join(nested, "package.json"), JSON.stringify({ name: "ui" }));
+    expect(await detectPackageManager(nested)).toBe("yarn");
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

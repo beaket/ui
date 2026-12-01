@@ -161,18 +161,33 @@ export async function installDependencies(deps: string[], dev = false): Promise<
   });
 }
 
-async function detectPackageManager(): Promise<PackageManager> {
-  const cwd = process.cwd();
+const LOCKFILES: Array<[string, PackageManager]> = [
+  ["pnpm-lock.yaml", "pnpm"],
+  ["yarn.lock", "yarn"],
+  ["bun.lock", "bun"],
+  ["bun.lockb", "bun"],
+  ["package-lock.json", "npm"],
+];
 
-  if (existsSync(path.join(cwd, "pnpm-lock.yaml"))) {
-    return "pnpm";
-  }
-  if (existsSync(path.join(cwd, "yarn.lock"))) {
-    return "yarn";
-  }
-  if (existsSync(path.join(cwd, "bun.lock"))) {
-    return "bun";
-  }
+/** Walk up from `start` to the nearest lockfile or `packageManager` field; default npm. */
+export async function detectPackageManager(start = process.cwd()): Promise<PackageManager> {
+  let dir = path.resolve(start);
 
-  return "npm";
+  for (;;) {
+    for (const [file, manager] of LOCKFILES) {
+      if (existsSync(path.join(dir, file))) return manager;
+    }
+
+    try {
+      const pkg = JSON.parse(await readFile(path.join(dir, "package.json"), "utf8"));
+      const name = typeof pkg.packageManager === "string" ? pkg.packageManager.split("@")[0] : "";
+      if (name === "pnpm" || name === "yarn" || name === "bun" || name === "npm") return name;
+    } catch {
+      // no readable package.json here; keep walking
+    }
+
+    const parent = path.dirname(dir);
+    if (parent === dir) return "npm";
+    dir = parent;
+  }
 }
