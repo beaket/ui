@@ -145,6 +145,44 @@ export const AllStates: Story = {
   ),
 };
 
+export const PlaceholderInk: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="w-full max-w-sm">
+      <Select>
+        <Select.Trigger aria-label="Pick a fruit">
+          <Select.Value placeholder="Pick a fruit" />
+        </Select.Trigger>
+        <Select.Content>
+          <Select.Item value="apple">Apple</Select.Item>
+        </Select.Content>
+      </Select>
+      <span data-testid="subtle-ink" className="text-fg-subtle">
+        ink
+      </span>
+      <span data-testid="fg-ink" className="text-fg">
+        ink
+      </span>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("combobox", { name: "Pick a fruit" });
+    const subtle = getComputedStyle(canvas.getByTestId("subtle-ink")).color;
+    const ink = getComputedStyle(canvas.getByTestId("fg-ink")).color;
+
+    // Unset: the placeholder is set in fg-subtle, not full ink.
+    await expect(trigger).toHaveAttribute("data-placeholder");
+    await expect(getComputedStyle(trigger).color).toBe(subtle);
+
+    // Set: the value is full ink again.
+    await userEvent.click(trigger);
+    await userEvent.click(await within(document.body).findByRole("option", { name: "Apple" }));
+    await waitFor(() => expect(trigger).not.toHaveAttribute("data-placeholder"));
+    await expect(getComputedStyle(trigger).color).toBe(ink);
+  },
+};
+
 export const LongList: Story = {
   render: () => (
     <div className="max-w-sm">

@@ -48,6 +48,10 @@ function SelectTrigger({ className, size = "default", children, ...props }: Sele
         // which on a pressable is the ring).
         "data-[state=open]:shadow-offset-action-hover transition-[box-shadow] duration-100",
         "focus-visible:outline-border-focus focus-visible:outline-2 focus-visible:outline-offset-2",
+        // Unset reads as unset: Radix sets data-placeholder on the trigger until a
+        // value is chosen, and fg-subtle is the placeholder ink, as in Input. The
+        // disabled ink wins on a disabled, unset trigger.
+        "data-[placeholder]:text-fg-subtle data-[placeholder]:disabled:text-fg-disabled",
         "disabled:bg-bg-disabled disabled:text-fg-disabled disabled:border-border-muted disabled:cursor-not-allowed disabled:border-dashed disabled:shadow-none",
         "aria-[invalid=true]:border-danger-solid aria-[invalid=true]:focus-visible:outline-danger-solid",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",
