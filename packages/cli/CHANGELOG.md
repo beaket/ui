@@ -1,5 +1,15 @@
 # @beaket/ui
 
+## 4.3.4
+
+### Patch Changes
+
+- [#1388](https://github.com/beaket/ui/pull/1388) [`be6edb9`](https://github.com/beaket/ui/commit/be6edb95df790384304e057a61f6fdc834ae57f5) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Fix `add` installing dependencies with npm inside pnpm, yarn, and bun workspaces. `detectPackageManager` only looked for a lockfile in the current directory and did not know `bun.lockb`, so running the CLI in a workspace package fell back to `npm install`. It now walks up from the working directory to the nearest lockfile (including `bun.lockb`) or `packageManager` field.
+
+- [#1357](https://github.com/beaket/ui/pull/1357) [`da210ed`](https://github.com/beaket/ui/commit/da210edbf4180594dbb0cb11a561054d18bcaf7a) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Pagination: a disabled Previous or Next now carries all four disabled marks (dashed border, `border-muted` stroke, `bg-disabled` fill, `fg-disabled` text). Root cause: `buttonDisabledClass` set only the stroke and text, so the disabled step drew a solid box, unlike every other disabled control.
+
+- [#1379](https://github.com/beaket/ui/pull/1379) [`d672eab`](https://github.com/beaket/ui/commit/d672eabdb6ea4597e83c527056a0a1f4b91941f9) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Select: an unset trigger now sets its placeholder in `fg-subtle`, as Input and Textarea do, so it no longer reads as a selected value. Root cause: the trigger had no rule for Radix's `data-placeholder` attribute, so the placeholder inherited `text-fg`. A disabled, unset trigger keeps `fg-disabled`.
+
 ## 4.3.3
 
 ### Patch Changes
