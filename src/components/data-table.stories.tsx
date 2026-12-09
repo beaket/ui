@@ -589,3 +589,33 @@ export const SelectionFollowsDataTest: Story = {
     await waitFor(() => expect(reported).toHaveTextContent("Refetched"));
   },
 };
+
+// `data` rebuilt on every render with `onSelectionChange={setState}` must
+// settle: each report stores a new array, which re-renders the parent, which
+// hands the table a new `data` reference. Without a guard that loops forever.
+export const DerivedDataSettlesTest: Story = {
+  tags: ["!autodocs"],
+  render: () => {
+    const [reports, setReports] = useState(0);
+    const source = users.slice(0, 3);
+    return (
+      <div>
+        <output data-testid="reports">{reports}</output>
+        <DataTable
+          columns={columns}
+          data={source.filter(() => true)}
+          selectable
+          onSelectionChange={() => setReports((n) => n + 1)}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole("checkbox")[1]);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const reports = Number(canvas.getByTestId("reports").textContent);
+    await expect(reports).toBeGreaterThan(0);
+    await expect(reports).toBeLessThanOrEqual(3);
+  },
+};

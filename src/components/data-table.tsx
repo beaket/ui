@@ -36,6 +36,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { twMerge } from "tailwind-merge";
@@ -520,8 +521,23 @@ function DataTableRoot<TData extends RowData>({
   // useEffectEvent is the official replacement for exactly this shape — an
   // Effect calling the freshest callback without listing it as a dependency —
   // and it closes over the freshest `table` too, so the tableRef goes with it.
+  // `data` is a dependency of the effect below so a refetch is reported, but
+  // consumers often rebuild it every render (`rows.filter(...)`). Skipping a
+  // report whose rows are the same objects in the same order keeps
+  // `onSelectionChange={setState}` from re-rendering the table forever.
+  const lastEmitted = useRef<TData[] | null>(null);
   const emitSelectionChange = useEffectEvent(() => {
-    onSelectionChange?.(table.getFilteredSelectedRowModel().rows.map((row) => row.original));
+    const selected = table.getFilteredSelectedRowModel().rows.map((row) => row.original);
+    const previous = lastEmitted.current;
+    if (
+      previous &&
+      previous.length === selected.length &&
+      previous.every((row, index) => row === selected[index])
+    ) {
+      return;
+    }
+    lastEmitted.current = selected;
+    onSelectionChange?.(selected);
   });
 
   useEffect(() => {
