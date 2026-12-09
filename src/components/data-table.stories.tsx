@@ -557,3 +557,35 @@ export const PageSizeChangeTest: Story = {
     await waitFor(() => expect(rows()).toHaveLength(4));
   },
 };
+
+// onSelectionChange must report the rows the table now shows. `rowSelection`
+// is keyed by row index, so replacing `data` with same-length objects leaves it
+// unchanged; the callback still has to fire with the new objects.
+export const SelectionFollowsDataTest: Story = {
+  tags: ["!autodocs"],
+  render: () => {
+    const [data, setData] = useState<User[]>(users.slice(0, 2));
+    const [reported, setReported] = useState<User[]>([]);
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setData((rows) => rows.map((row) => ({ ...row, role: "Refetched" })))}
+        >
+          Refetch
+        </button>
+        <output data-testid="reported-roles">{reported.map((row) => row.role).join(",")}</output>
+        <DataTable columns={columns} data={data} selectable onSelectionChange={setReported} />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const reported = canvas.getByTestId("reported-roles");
+
+    await userEvent.click(canvas.getAllByRole("checkbox")[1]);
+    await waitFor(() => expect(reported).toHaveTextContent("Admin"));
+    await userEvent.click(canvas.getByRole("button", { name: "Refetch" }));
+    await waitFor(() => expect(reported).toHaveTextContent("Refetched"));
+  },
+};

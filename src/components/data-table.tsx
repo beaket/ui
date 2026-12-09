@@ -526,7 +526,7 @@ function DataTableRoot<TData extends RowData>({
 
   useEffect(() => {
     if (selectable) emitSelectionChange();
-  }, [rowSelection, selectable]);
+  }, [rowSelection, selectable, data]);
 
   const context = useMemo(
     // Memoized by hand: React Compiler runs in the consumer's build, which we
