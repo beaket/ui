@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Label } from "./label";
 import { Textarea } from "./textarea";
 
@@ -139,5 +139,34 @@ export const InteractionTest: Story = {
     await expect(resizableTextarea).toHaveClass("resize-y");
     await userEvent.type(resizableTextarea, "A\nB\nC");
     await expect(resizableTextarea).toHaveValue("A\nB\nC");
+  },
+};
+
+export const AutoResizeFollowsWidth: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div data-testid="width-box" style={{ width: 480 }}>
+      <Label htmlFor="test-width-textarea" className="sr-only">
+        Width-following textarea
+      </Label>
+      <Textarea
+        id="test-width-textarea"
+        data-testid="width-textarea"
+        defaultValue="The quick brown fox jumps over the lazy dog while the textarea wraps this sentence across a few lines."
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const box = canvas.getByTestId("width-box");
+    const textarea = canvas.getByTestId("width-textarea") as HTMLTextAreaElement;
+
+    const wideHeight = textarea.offsetHeight;
+    box.style.width = "160px";
+
+    // Narrowing reflows the text onto more lines; no input event fires.
+    await waitFor(() => expect(textarea.offsetHeight).toBeGreaterThan(wideHeight));
+    // The applied height tracks the reflowed content, not the pre-narrowing height.
+    await expect(parseFloat(textarea.style.height)).toBe(textarea.scrollHeight);
   },
 };

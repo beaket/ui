@@ -64,6 +64,24 @@ export function Textarea({
     adjustHeight();
   }, [adjustHeight, props.value, props.defaultValue]);
 
+  // Content events are not the only thing that changes the wrapped height: a
+  // narrower container reflows the text onto more lines with no input at all.
+  // Re-measure when the width changes; height-only changes (our own writes, a
+  // manual drag) are ignored so the observer cannot feed itself.
+  useEffect(() => {
+    const textarea = internalRef.current;
+    if (!autoResize || !textarea || typeof ResizeObserver === "undefined") return;
+    let lastWidth = textarea.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const width = textarea.clientWidth;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      adjustHeight();
+    });
+    observer.observe(textarea);
+    return () => observer.disconnect();
+  }, [autoResize, adjustHeight]);
+
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLTextAreaElement>) => {
       onPointerUp?.(e);
