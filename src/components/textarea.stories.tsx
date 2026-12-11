@@ -166,6 +166,7 @@ export const AutoResizeFollowsWidth: Story = {
 
     // Narrowing reflows the text onto more lines; no input event fires.
     await waitFor(() => expect(textarea.offsetHeight).toBeGreaterThan(wideHeight));
-    await expect(textarea.scrollHeight).toBeLessThanOrEqual(textarea.clientHeight);
+    // The applied height tracks the reflowed content, not the pre-narrowing height.
+    await expect(parseFloat(textarea.style.height)).toBe(textarea.scrollHeight);
   },
 };
