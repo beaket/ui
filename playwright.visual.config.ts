@@ -12,14 +12,13 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "python3 -m http.server 6006 --bind 127.0.0.1 --directory storybook-static",
+      command: "node scripts/serve-static.mjs 6006 storybook-static",
       url: "http://127.0.0.1:6006/",
       reuseExistingServer: !process.env.CI,
     },
     {
       // Astro 7's preview command daemonizes itself, which Playwright treats as an early exit.
-      command:
-        "ln -sfn . docs/dist/ui && python3 -m http.server 4322 --bind 127.0.0.1 --directory docs/dist",
+      command: "ln -sfn . docs/dist/ui && node scripts/serve-static.mjs 4322 docs/dist",
       url: "http://127.0.0.1:4322/ui/",
       reuseExistingServer: !process.env.CI,
     },
