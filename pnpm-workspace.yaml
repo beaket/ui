@@ -21,6 +21,7 @@ overrides:
   shell-quote: ">=1.11.0"
   sharp: ">=0.35.5"
   launch-editor: ">=2.14.2"
+  css-what: ">=8.1.0"
   brace-expansion: ">=5.0.12"
   glob: ">=14.0.6"
   yaml: ">=2.8.3"
