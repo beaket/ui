@@ -2,6 +2,7 @@ import type { Extension } from "@codemirror/state";
 import { Facet } from "@codemirror/state";
 import type { ViewUpdate } from "@codemirror/view";
 import { EditorView, ViewPlugin } from "@codemirror/view";
+import { isInsideCode } from "./code-context";
 import { composingRefresh, composingWake } from "./composing-guard";
 import { type MenuController, menuKeymap, menuTheme, PopupMenu } from "./menu-engine";
 
@@ -146,6 +147,9 @@ class TriggerMenu implements MenuController {
     const { state } = this.view;
     const sel = state.selection.main;
     if (!sel.empty || !this.view.hasFocus) return this.close();
+
+    // Code is literal text: a `/` or `@` there is not a trigger
+    if (isInsideCode(state, sel.head)) return this.close();
 
     const line = state.doc.lineAt(sel.head);
     const before = line.text.slice(0, sel.head - line.from);
