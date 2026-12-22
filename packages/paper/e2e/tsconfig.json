@@ -1,7 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "types": ["node"]
-  },
-  "include": [".", "../../../playwright.ime.config.ts", "../../../playwright.perf.config.ts"]
-}
