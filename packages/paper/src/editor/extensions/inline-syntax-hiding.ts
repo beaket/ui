@@ -39,6 +39,9 @@ function computeDecorations(view: EditorView): DecorationSet {
             // The whitespace between the URL and the title is syntax too
             const from =
               child.name === "LinkTitle" && child.prevSibling ? child.prevSibling.to : child.from;
+            // A replace decoration from a view plugin may not cover a line break (CodeMirror throws), and
+            // a title or label can span one; leave such a range visible.
+            if (state.doc.sliceString(from, child.to).includes("\n")) continue;
             hidden.push({ from, to: child.to });
           }
           return;

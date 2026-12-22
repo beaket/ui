@@ -47,4 +47,18 @@ describe("link title and label hiding", () => {
   it("hides the label of a reference link in a table cell", () => {
     expect(cell("[text][ref]")).toBe("text");
   });
+
+  // A replace decoration from a view plugin may not cover a line break: CodeMirror throws a RangeError.
+  it.each([
+    ['[a](http://x\n"t")', "title on the next line", "a"],
+    ['[a](http://x "line one\nline two")', "title spanning a line break", 'a "line one'],
+    ["[text][re\nf]", "label spanning a line break", "text[re"],
+  ])("does not throw for %j (%s)", (doc, _why, firstLine) => {
+    expect(renderedLine(doc)).toBe(firstLine);
+  });
+
+  it("still hides the marks around an empty destination with a title", () => {
+    expect(() => renderedLine('[a](<> "t")')).not.toThrow();
+    expect(() => renderedLine('[a]( "t")')).not.toThrow();
+  });
 });
