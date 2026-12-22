@@ -16,7 +16,8 @@ function stateAt(doc: string) {
 /** `|` marks the head; returns the state and the head offset. */
 function at(marked: string) {
   const head = marked.indexOf("|");
-  const state = stateAt(marked.replace("|", ""));
+  if (head === -1) throw new Error("fixture has no | head marker");
+  const state = stateAt(marked.slice(0, head) + marked.slice(head + 1));
   return { state, head };
 }
 
