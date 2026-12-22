@@ -1,0 +1,34 @@
+{
+  "name": "@beaket/ui",
+  "version": "5.0.0-next.0",
+  "description": "Copies Beaket UI styles into your project and merges later design updates.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beaket/ui.git",
+    "directory": "packages/cli"
+  },
+  "engines": { "node": ">=22.13" },
+  "bin": { "ui": "./dist/index.js" },
+  "files": ["dist", "styles", "!styles/tsconfig.json"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc && tsc -p styles",
+    "test": "vitest run",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "semver": "^7.7.0"
+  },
+  "devDependencies": {
+    "@beaket/react": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/semver": "^7.7.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  }
+}
