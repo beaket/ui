@@ -11,6 +11,9 @@ import { selectionTouches } from "./selection-utils";
 const FORMAT_NODES = new Set(["StrongEmphasis", "Emphasis", "Strikethrough", "InlineCode"]);
 const MARK_NODES = new Set(["EmphasisMark", "CodeMark", "StrikethroughMark"]);
 
+// Children of `Link` that are syntax, not text: `[a](url "t")` and `[text][ref]` carry a LinkTitle / LinkLabel too.
+const LINK_HIDDEN_NODES = new Set(["LinkMark", "URL", "LinkTitle", "LinkLabel"]);
+
 const hideMark = Decoration.replace({});
 // The inline code chip (background) applies only to InlineCode nodes — if given via a monospace highlight tag,
 // it would leak into fenced code content (CodeText) too and double up with the code-block line background.
@@ -32,8 +35,14 @@ function computeDecorations(view: EditorView): DecorationSet {
           if (selectionTouches(state, node.from, node.to)) return;
           // `[text](url)` → keep only the text
           for (let child = node.node.firstChild; child; child = child.nextSibling) {
-            if (child.name === "LinkMark" || child.name === "URL")
-              hidden.push({ from: child.from, to: child.to });
+            if (!LINK_HIDDEN_NODES.has(child.name)) continue;
+            // The whitespace between the URL and the title is syntax too
+            const from =
+              child.name === "LinkTitle" && child.prevSibling ? child.prevSibling.to : child.from;
+            // A replace decoration from a view plugin may not cover a line break (CodeMirror throws), and
+            // a title or label can span one; leave such a range visible.
+            if (state.doc.sliceString(from, child.to).includes("\n")) continue;
+            hidden.push({ from, to: child.to });
           }
           return;
         }

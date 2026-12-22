@@ -31,6 +31,8 @@ const SNAP_MARK_NODES = new Set([
   "StrikethroughMark",
   "LinkMark",
   "URL",
+  "LinkTitle",
+  "LinkLabel",
 ]);
 
 /** Returns the node if pos is *strictly inside* a hidden marker token, otherwise null. */

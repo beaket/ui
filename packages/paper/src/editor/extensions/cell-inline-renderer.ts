@@ -4,7 +4,15 @@ import { markdownParser } from "./markdown";
 // Inline markdown rendering for non-editing cells — parse cell text into mark-free DOM.
 // Backslash escapes like `\|` are expanded literally (ADR-0002: hide structure syntax).
 
-const SKIP_NODES = new Set(["EmphasisMark", "CodeMark", "StrikethroughMark", "LinkMark", "URL"]);
+const SKIP_NODES = new Set([
+  "EmphasisMark",
+  "CodeMark",
+  "StrikethroughMark",
+  "LinkMark",
+  "URL",
+  "LinkTitle",
+  "LinkLabel",
+]);
 
 const WRAPPER_TAGS: Record<string, string> = {
   StrongEmphasis: "strong",
@@ -16,7 +24,9 @@ const WRAPPER_TAGS: Record<string, string> = {
 function renderNode(node: SyntaxNode, text: string, parent: Node): void {
   let pos = node.from;
   for (let child = node.firstChild; child; child = child.nextSibling) {
-    if (child.from > pos) parent.appendChild(document.createTextNode(text.slice(pos, child.from)));
+    // The whitespace between a link's URL and its title is syntax, not text
+    if (child.from > pos && child.name !== "LinkTitle")
+      parent.appendChild(document.createTextNode(text.slice(pos, child.from)));
     pos = child.to;
 
     if (SKIP_NODES.has(child.name)) continue;
