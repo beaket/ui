@@ -1,6 +1,8 @@
+import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { afterEach, describe, expect, it } from "vitest";
+import { Tree } from "@lezer/common";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { editorExtensions } from "../create-editor";
 
 // Table↔paragraph boundary protection: block deletion of the newline in the blank line (separator) after a table
@@ -94,5 +96,30 @@ describe("tableBoundaryGuard", () => {
     expect(v.state.doc.toString()).toBe(
       ["| a | b |", "| --- | --- |", "| 1 | 2 |", "", ">문단입니다"].join("\n"),
     );
+  });
+  // The guard reads the table ranges `tableField` already holds instead of re-walking the whole
+  // unpruned syntax tree on every deletion (root cause of the perf issue #1254).
+  it("does not walk the pre-transaction syntax tree to find tables on a deletion", async () => {
+    const v = await viewWithParsedTable();
+    const startTree = syntaxTree(v.state);
+    const iterate = vi.spyOn(Tree.prototype, "iterate");
+    try {
+      const para = v.state.doc.line(5);
+      v.dispatch({ changes: { from: para.to - 1, to: para.to } }); // delete the paragraph's last char
+      expect(v.state.doc.toString()).toBe(DOC.slice(0, -1));
+      // Compare as a boolean: a failing assertion must not try to pretty-print a whole syntax tree.
+      expect(iterate.mock.contexts.some((ctx) => ctx === startTree)).toBe(false);
+    } finally {
+      iterate.mockRestore();
+    }
+  });
+
+  it("still protects the boundary after a prior edit moved the table", async () => {
+    const v = await viewWithParsedTable();
+    v.dispatch({ changes: { from: 0, insert: "intro\n\n" } });
+    const blank = v.state.doc.line(6);
+    const before = v.state.doc.toString();
+    v.dispatch({ changes: { from: blank.from - 1, to: blank.from } });
+    expect(v.state.doc.toString()).toBe(before); // blocked
   });
 });

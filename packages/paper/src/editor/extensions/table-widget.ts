@@ -1140,19 +1140,17 @@ export const tableBoundaryGuard: Extension = EditorState.transactionFilter.of((t
   // Carry each protected newline together with its owning table range. The absorption risk only occurs when
   // "the table stays but only the boundary newline disappears," so changes that delete the whole table (e.g. select-all delete) are not blocked.
   const guards: { pos: number; tableFrom: number; tableTo: number }[] = [];
-  syntaxTree(tr.startState).iterate({
-    enter(node) {
-      if (node.name !== "Table") return;
-      const endLine = doc.lineAt(node.to);
-      if (endLine.number >= doc.lines) return false; // table is the last line — no trailing separator
-      const next = doc.line(endLine.number + 1);
-      if (next.text.trim() === "") {
-        const g = { tableFrom: node.from, tableTo: node.to };
-        guards.push({ pos: endLine.to, ...g }); // newline between table ↔ blank line
-        if (next.number < doc.lines) guards.push({ pos: next.to, ...g }); // newline between blank line ↔ next line
-      }
-      return false;
-    },
+  // The table ranges are already held by `tableField` (built from the pruned tree walk), so read them
+  // from there instead of re-walking the whole unpruned syntax tree on every deletion.
+  tr.startState.field(tableField).between(0, doc.length, (tableFrom, tableTo) => {
+    const endLine = doc.lineAt(tableTo);
+    if (endLine.number >= doc.lines) return; // table is the last line — no trailing separator
+    const next = doc.line(endLine.number + 1);
+    if (next.text.trim() === "") {
+      const g = { tableFrom, tableTo };
+      guards.push({ pos: endLine.to, ...g }); // newline between table ↔ blank line
+      if (next.number < doc.lines) guards.push({ pos: next.to, ...g }); // newline between blank line ↔ next line
+    }
   });
   if (guards.length === 0) return tr;
   let blocked = false;
