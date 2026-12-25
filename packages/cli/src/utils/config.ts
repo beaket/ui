@@ -37,7 +37,11 @@ export async function getConfig(): Promise<BeaketConfig | null> {
     return null;
   }
 
-  return (await readJson(configPath)) as BeaketConfig;
+  const config = (await readJson(configPath)) as BeaketConfig;
+  if (typeof config?.components !== "string") {
+    throw new Error('beaket.ui.json: "components" must be a path string.');
+  }
+  return config;
 }
 
 export async function writeConfig(config: BeaketConfig): Promise<void> {
