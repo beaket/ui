@@ -2,9 +2,13 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { contentHash } from "../utils/config.ts";
+import { extractThemeBlock } from "../utils/theme.ts";
+import { THEME_CSS } from "../utils/themes.ts";
 import { requireTypeScript } from "../utils/typescript.ts";
 import { add } from "./add.ts";
 import { detectAliasPath, detectCssPath, init } from "./init.ts";
+import { theme } from "./theme.ts";
 
 vi.mock("../utils/themes.ts", () => ({ THEME_CSS: {}, VALID_THEMES: [] }));
 
@@ -65,6 +69,43 @@ it("requires both TypeScript and a config while accepting referenced-config proj
   await expect(requireTypeScript(project)).resolves.toBeUndefined();
   await writeFile(path.join(project, "package.json"), "{}");
   await expect(requireTypeScript(project)).rejects.toThrow("requires TypeScript");
+});
+
+it("injects the theme into the stylesheet and records a hash that theme accepts", async () => {
+  const project = await makeProject({
+    "package.json": '{"devDependencies":{"typescript":"6.0.3"}}',
+    "tsconfig.json": "{}",
+    "src/index.css": '@import "tailwindcss";\n',
+  });
+  vi.spyOn(process, "cwd").mockReturnValue(project);
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  THEME_CSS.solace = ":root { color: blue; }\n";
+  try {
+    await init({ yes: true });
+    await verifyInjection();
+  } finally {
+    delete THEME_CSS.solace;
+  }
+
+  async function verifyInjection() {
+    const css = await readFile(path.join(project, "src/index.css"), "utf8");
+    expect(css).toContain("/* beaket:theme:start */");
+    expect(css).toContain("/* beaket:theme:end */");
+    expect(css).toContain(":root { color: blue; }");
+    expect(css.startsWith('@import "tailwindcss";\n')).toBe(true);
+    const saved = JSON.parse(await readFile(path.join(project, "beaket.ui.json"), "utf8"));
+    expect(saved.themeHash).toBe(contentHash(extractThemeBlock(css)!));
+
+    log.mockClear();
+    await theme({});
+    expect(log).not.toHaveBeenCalledWith(
+      expect.any(String),
+      "Managed theme block has local edits.",
+    );
+    expect(log).toHaveBeenCalledWith(expect.any(String), "Theme tokens are up to date.");
+    expect(await readFile(path.join(project, "src/index.css"), "utf8")).toBe(css);
+    expect(await readdir(path.join(project, "src"))).not.toContain("index.css.bak");
+  }
 });
 
 describe("init path detection", () => {
