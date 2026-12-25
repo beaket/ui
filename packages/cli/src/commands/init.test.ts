@@ -82,23 +82,30 @@ it("injects the theme into the stylesheet and records a hash that theme accepts"
   THEME_CSS.solace = ":root { color: blue; }\n";
   try {
     await init({ yes: true });
+    await verifyInjection();
   } finally {
     delete THEME_CSS.solace;
   }
 
-  const css = await readFile(path.join(project, "src/index.css"), "utf8");
-  expect(css).toContain("/* beaket:theme:start */");
-  expect(css).toContain("/* beaket:theme:end */");
-  expect(css).toContain(":root { color: blue; }");
-  expect(css.startsWith('@import "tailwindcss";\n')).toBe(true);
-  const saved = JSON.parse(await readFile(path.join(project, "beaket.ui.json"), "utf8"));
-  expect(saved.themeHash).toBe(contentHash(extractThemeBlock(css)!));
+  async function verifyInjection() {
+    const css = await readFile(path.join(project, "src/index.css"), "utf8");
+    expect(css).toContain("/* beaket:theme:start */");
+    expect(css).toContain("/* beaket:theme:end */");
+    expect(css).toContain(":root { color: blue; }");
+    expect(css.startsWith('@import "tailwindcss";\n')).toBe(true);
+    const saved = JSON.parse(await readFile(path.join(project, "beaket.ui.json"), "utf8"));
+    expect(saved.themeHash).toBe(contentHash(extractThemeBlock(css)!));
 
-  log.mockClear();
-  await theme({});
-  expect(log).not.toHaveBeenCalledWith(expect.any(String), "Managed theme block has local edits.");
-  expect(await readFile(path.join(project, "src/index.css"), "utf8")).toBe(css);
-  expect(await readdir(project)).not.toContain("index.css.bak");
+    log.mockClear();
+    await theme({});
+    expect(log).not.toHaveBeenCalledWith(
+      expect.any(String),
+      "Managed theme block has local edits.",
+    );
+    expect(log).toHaveBeenCalledWith(expect.any(String), "Theme tokens are up to date.");
+    expect(await readFile(path.join(project, "src/index.css"), "utf8")).toBe(css);
+    expect(await readdir(path.join(project, "src"))).not.toContain("index.css.bak");
+  }
 });
 
 describe("init path detection", () => {
