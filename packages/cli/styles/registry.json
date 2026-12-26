@@ -1,0 +1,15 @@
+{
+  "theme": {
+    "file": "theme.css"
+  },
+  "dialog": {
+    "file": "dialog.tsx",
+    "requires": ["theme"],
+    "dependencies": {
+      "@beaket/react": "^0.1.0",
+      "clsx": "^2.1.1",
+      "lucide-react": "^1.0.0",
+      "tailwind-merge": "^3.0.0"
+    }
+  }
+}

@@ -1,44 +1,34 @@
 {
   "name": "@beaket/ui",
-  "version": "4.3.4",
-  "description": "React + Tailwind components you own outright: the CLI copies the source into your project, with a committed visual identity instead of a neutral default.",
+  "version": "5.0.0-next.0",
+  "description": "Copies Beaket UI styles into your project and merges later design updates.",
   "type": "module",
-  "engines": {
-    "node": ">=22.13"
-  },
-  "scripts": {
-    "build": "tsup",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "pnpm build"
-  },
-  "bin": {
-    "ui": "./dist/index.js"
-  },
-  "files": [
-    "dist"
-  ],
-  "keywords": [
-    "react",
-    "components",
-    "ui",
-    "tailwindcss",
-    "cli",
-    "copy-paste",
-    "component-library",
-    "design-system"
-  ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/beaket/ui"
+    "url": "git+https://github.com/beaket/ui.git",
+    "directory": "packages/cli"
+  },
+  "engines": { "node": ">=22.13" },
+  "bin": { "ui": "./dist/index.js" },
+  "files": ["dist", "styles", "!styles/tsconfig.json"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc && tsc -p styles",
+    "test": "vitest run",
+    "prepack": "pnpm build"
   },
   "dependencies": {
-    "commander": "15.1.0",
-    "prompts": "2.4.2"
+    "semver": "^7.7.0"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "@types/prompts": "^2.4.9",
-    "tsup": "^9.0.0"
+    "@beaket/react": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/semver": "^7.7.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   }
 }

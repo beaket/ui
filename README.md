@@ -1,48 +1,46 @@
 # Beaket UI
 
-[![CI](https://github.com/beaket/ui/actions/workflows/ci.yml/badge.svg)](https://github.com/beaket/ui/actions/workflows/ci.yml)
+React components split in two: **behavior is an npm package you update, styles are code you own.**
 
-Ink & Instrument — a printed page you can press. Two things live in this repo:
+> The rewrite is in progress. Nothing on this branch is published yet; the released version is 4.x on `main`.
 
-- **`@beaket/ui`** — copy-paste React + Tailwind components (shadcn-style: the CLI copies source into your project, you own it).
-- **`@beaket/paper`** — a standalone, markdown-first / CJK-first Live Preview editor, published to npm.
+| | Where | How it updates |
+| --- | --- | --- |
+| Behavior: focus, keyboard, accessibility, state | `@beaket/react` | Raise the version |
+| Styles: classes, markup, icons, theme | Copied into your project | `npx @beaket/ui update`, only when you want the new design |
 
-## Start here
-
-```bash
-pnpm install   # first time only
+```sh
+npx @beaket/ui add dialog      # copies dialog.tsx and theme.css, installs what they need
+npx @beaket/ui update          # merges new designs around your edits
 ```
 
-| Working on…      | Run                                  | Opens                                     |
-| ---------------- | ------------------------------------ | ----------------------------------------- |
-| Components       | `pnpm dev`                           | Storybook — localhost:6006                |
-| The Paper editor | `pnpm turbo dev --filter=paper-site` | Live playground — localhost:4321/ui/paper |
-| The docs site    | `pnpm docs:dev`                      | Docs — localhost:4321/ui                  |
+`add` also writes `.beaket/`, the original of every copied file. `update` compares against it to
+keep your edits, so commit it. When you and Beaket changed the same lines, `update` leaves your file
+alone and shows both sides; `--mark-conflicts` writes them into the file for you to resolve.
 
-Editing component or editor source hot-reloads the open page — no rebuild.
+## The boundary
 
-## Structure
+- `packages/react` has no class names, inline styles, icons, or user-visible text. A change there
+  must not alter how anything looks.
+- `packages/cli/styles` has no effects, event logic, or accessibility wiring. Anything that may need
+  a bug fix later belongs in `packages/react`, because copied files are never fixed automatically.
+- The parts, props and `data-*` attributes of `packages/react` are what copied files depend on.
+  Removing or renaming one is a breaking change.
+- A style that needs newer behavior raises its `@beaket/react` range in `styles/registry.json`.
+  The CLI then refuses to write it until the project has that version.
 
+## Development
+
+Needs Node 22.13 or later, pnpm, and git.
+
+```sh
+pnpm install
+pnpm build && pnpm typecheck && pnpm test
 ```
-src/components/   # @beaket/ui components (copy-paste registry)
-registry/         # manifest the CLI reads to copy components
-packages/cli/     # @beaket/ui — the CLI (published to npm)
-packages/paper/   # @beaket/paper — the editor (published to npm)
-sites/paper/      # Paper's docs + live playground (Astro)
-docs/             # @beaket/ui docs site (Astro)
-```
 
-## Commands
+To add a component, write its behavior in `packages/react/src/<name>.tsx`, its style in
+`packages/cli/styles/<name>.tsx`, and list the style in `packages/cli/styles/registry.json`.
 
-| Command          | Does                                          |
-| ---------------- | --------------------------------------------- |
-| `pnpm typecheck` | Type-check the whole monorepo                 |
-| `pnpm test`      | Run component tests (`test:editor` for Paper) |
-| `pnpm build`     | Build the component docs (Storybook)          |
+## License
 
-## Docs & links
-
-- Deeper: [CONTRIBUTING.md](./CONTRIBUTING.md) (components) · [packages/paper/docs/CONTEXT.md](./packages/paper/docs/CONTEXT.md) (editor map) · [CLAUDE.md](./CLAUDE.md) (conventions) · [docs/component-api-patterns.md](./docs/component-api-patterns.md) (API shape)
-- Sites: [Docs](https://beaket.github.io/ui/) · [Paper](https://beaket.github.io/ui/paper/)
-- npm: [@beaket/ui](https://www.npmjs.com/package/@beaket/ui) · [@beaket/paper](https://www.npmjs.com/package/@beaket/paper)
-- Accessibility: the defined automated checks pass per revision; this is not WCAG certification. [Coverage and limits](./docs/a11y-automated-check-contract.md)
+MIT
