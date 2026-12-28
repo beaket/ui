@@ -78,20 +78,33 @@ function SelectContent({
   useImperativeHandle(ref, () => content!, [content]);
   useEffect(() => {
     if (!content) return;
+    const doc = content.ownerDocument;
     // Radix hides the background from AT but leaves it focusable. Restore inert
     // when Radix releases its own marker, not when one of several overlays closes.
-    for (const element of content.ownerDocument.querySelectorAll<HTMLElement>(
-      '[data-aria-hidden="true"][aria-hidden="true"]',
-    )) {
-      if (element.inert || element.contains(content)) continue;
-      element.inert = true;
-      const observer = new MutationObserver(() => {
-        if (element.hasAttribute("data-aria-hidden")) return;
-        element.inert = false;
-        observer.disconnect();
-      });
-      observer.observe(element, { attributes: true, attributeFilter: ["data-aria-hidden"] });
-    }
+    // Radix 2.5.3 sets the marker after this effect runs, so keep watching for it
+    // until the content unmounts instead of scanning once.
+    const markInert = () => {
+      for (const element of doc.querySelectorAll<HTMLElement>(
+        '[data-aria-hidden="true"][aria-hidden="true"]',
+      )) {
+        if (element.inert || element.contains(content)) continue;
+        element.inert = true;
+        const release = new MutationObserver(() => {
+          if (element.hasAttribute("data-aria-hidden")) return;
+          element.inert = false;
+          release.disconnect();
+        });
+        release.observe(element, { attributes: true, attributeFilter: ["data-aria-hidden"] });
+      }
+    };
+    markInert();
+    const watch = new MutationObserver(markInert);
+    watch.observe(doc.body, {
+      attributes: true,
+      attributeFilter: ["data-aria-hidden"],
+      subtree: true,
+    });
+    return () => watch.disconnect();
   }, [content]);
   return (
     <SelectPrimitive.Portal>
