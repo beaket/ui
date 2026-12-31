@@ -22,7 +22,7 @@ overrides:
   sharp: ">=0.35.5"
   launch-editor: ">=2.14.2"
   brace-expansion: ">=5.1.6"
-  glob: ">=14.0.6"
+  glob: ">=15.0.14"
   yaml: ">=2.8.3"
   fast-uri: ">=4.2.3"
   "@emnapi/runtime": "^1.11.3"
@@ -31,6 +31,7 @@ overrides:
   css-what: ">=8.1.0"
   parse5: ">=8.1.1"
   domutils: ">=4.1.0"
+  ws: ">=8.23.4"
 
 allowBuilds:
   esbuild: true
