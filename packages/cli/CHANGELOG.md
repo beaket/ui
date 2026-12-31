@@ -1,5 +1,17 @@
 # @beaket/ui
 
+## 4.3.5
+
+### Patch Changes
+
+- [#1426](https://github.com/beaket/ui/pull/1426) [`c56a4b4`](https://github.com/beaket/ui/commit/c56a4b42e0f88de31b07fa255766d457814785ef) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Fix `DataTable` reporting stale rows through `onSelectionChange` after `data` is replaced. Selection is keyed by row index, so same-length replacement data left `rowSelection` unchanged and the effect that emits the callback did not run; `data` is now one of its dependencies. `onSelectionChange` is no longer called again when the selected rows are the same objects in the same order, so a `data` prop rebuilt on every render does not loop.
+
+- [#1504](https://github.com/beaket/ui/pull/1504) [`df3fb13`](https://github.com/beaket/ui/commit/df3fb13c34366f562ff61ce21d40de593c93aea5) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Stop `add dialog`, `add sheet` and `add data-table` from copying a `button.tsx` you did not ask for. `registry/registry.json` listed `button` as a registry dependency of all three, but none of them imports it, and `add` installs every registry dependency transitively. The entries are removed, and a registry test now checks that each component's `registryDependencies` match the `./<name>` imports in its source.
+
+- [#1491](https://github.com/beaket/ui/pull/1491) [`b5f0a10`](https://github.com/beaket/ui/commit/b5f0a106b03a659824d495945965168f688474b7) Thanks [@renovate](https://github.com/apps/renovate)! - Fix `SelectContent` leaving the page behind an open Select focusable with `@radix-ui/react-select` 2.5.3. Radix now sets its `data-aria-hidden` marker after `SelectContent`'s effect has run, so the one-time scan that makes the background `inert` found nothing. `SelectContent` now watches for the marker until it unmounts.
+
+- [#1429](https://github.com/beaket/ui/pull/1429) [`ce18fc6`](https://github.com/beaket/ui/commit/ce18fc6cdcdd5099ab9a1d8443aa36bc5f0fd5d9) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Fix `Textarea` with `autoResize` clipping text after its width changes. The height was recomputed only on input and on `value`/`defaultValue` changes, so a narrower container or viewport reflowed the text onto more lines while the pixel height stayed put and the extra lines were hidden by `overflow-hidden`. A `ResizeObserver` now re-measures when the width changes.
+
 ## 4.3.4
 
 ### Patch Changes

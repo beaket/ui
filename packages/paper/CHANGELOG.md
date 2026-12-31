@@ -1,5 +1,15 @@
 # @beaket/paper
 
+## 0.11.3
+
+### Patch Changes
+
+- [#1469](https://github.com/beaket/ui/pull/1469) [`b08e28e`](https://github.com/beaket/ui/commit/b08e28ecaf33a00d05e95ec92fe43b94ace19753) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Fix titled links (`[a](url "t")`) and reference links (`[text][ref]`) leaving `"t"` and `[ref]` visible in Live Preview and in table cells. The hidden-child set for `Link` held only `LinkMark` and `URL`, but `@lezer/markdown` also emits `LinkTitle` and `LinkLabel`; both are now hidden in `inline-syntax-hiding` and `cell-inline-renderer`, and treated as hidden markers by the anchor snapping.
+
+- [#1471](https://github.com/beaket/ui/pull/1471) [`d40aede`](https://github.com/beaket/ui/commit/d40aede9c6c86573ddc5f71b0a6a9fb1620a352f) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Stop the slash menu and the `triggers` menu from opening inside code. Both `evaluate()` paths matched their trigger regex on the line text without looking at the syntax tree, so a `// comment` or `/usr/bin` in a fence opened the slash menu (and Enter inserted a table into the fence), and `@app.route` on its own line fired the consumer's `onQuery`. Token rendering already treats code as literal text; both menus now close when the head is inside `FencedCode`, `CodeBlock` or `InlineCode` (shared `isInsideCode`).
+
+- [#1485](https://github.com/beaket/ui/pull/1485) [`6757116`](https://github.com/beaket/ui/commit/675711632392535265a676e298d895d8cde76158) Thanks [@beaket-bunsen](https://github.com/apps/beaket-bunsen)! - Speed up deleting text in documents that contain tables. The table boundary guard re-walked the entire unpruned syntax tree (every inline node of every paragraph) on each Backspace, Delete or replace, although `tableField` already holds the table ranges. It now reads them from that field, so deletion cost no longer scales with document size.
+
 ## 0.11.2
 
 ### Patch Changes
