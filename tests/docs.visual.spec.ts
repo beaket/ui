@@ -44,6 +44,13 @@ for (const viewport of [
         expect(response?.ok()).toBeTruthy();
         await expect(page.locator(".layout")).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
+        // The footer prints the build year (`doc.astro` renders `© {currentYear}`),
+        // so every baseline would go stale each January. Pin it to the year the
+        // baselines were recorded; the year is not what these snapshots guard.
+        await page.evaluate(() => {
+          const year = document.querySelector(".site-footer > span:first-child");
+          if (year) year.textContent = "© 2026 Beaket";
+        });
         await expect(page).toHaveScreenshot(
           `${viewport.name}-${route.replaceAll("/", "-") || "home"}.png`,
           {
