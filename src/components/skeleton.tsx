@@ -3,6 +3,8 @@ import { twMerge } from "tailwind-merge";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
+export type SkeletonProps = React.ComponentProps<"div">;
+
 /**
  * Loading placeholder. The block breathes one step along the neutral ramp
  * (`bg-hover` ↔ `bg-active`) rather than fading, because nothing in this system
@@ -31,7 +33,7 @@ const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
  * `prefers-reduced-motion: reduce` already collapses it globally in
  * `foundation.css`, which lands the block on `bg-hover`.
  */
-export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       data-slot="skeleton"
